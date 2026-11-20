@@ -206,13 +206,13 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     </div>
   </div>
 
-  <footer>BQE Software · Internal · Version 1.19</footer>
+  <footer>BQE Software · Internal · Version 1.20</footer>
 </div>
 
 <script>
 (function () {
   var POLL_MS = 60000, DAY_MS = 5 * 60000;
-  var state = { data: null, gotAt: 0, day: null, pollTimer: null, dayTimer: null, nextDayAt: 0 };
+  var state = { data: null, gotAt: 0, day: null, zoho: null, pollTimer: null, dayTimer: null, nextDayAt: 0 };
   // Admin preview (?as=<agentId>). The RingCentral sign-in redirect drops the query, so keep it for that round trip.
   var qs = new URLSearchParams(location.search), asParam = qs.get("as");
   try {
@@ -443,6 +443,18 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
         (g.counted ? "<span class='chip' style='background:var(--critical-soft);color:var(--critical)'>counted</span>" : "<span class='chip info'>not counted</span>") +
         (bits ? "<div class='tiny muted'>" + esc(bits) + "</div>" : "") + "</td><td class='num' title='How long it rang (known when the call ended while ringing)'>" + (g.sec != null ? dur(g.sec) : "–") + "</td><td></td></tr>" });
     });
+    // Zoho Assist sessions today (2026-11-20): the viewer's own, from the zoho-mine function. Each is a line in time order.
+    var midnight = Date.parse(d.since); if (isNaN(midnight)) midnight = 0;
+    (state.zoho || []).filter(function (s) { return s.active || s.start >= midnight; }).forEach(function (s) {
+      var secs = s.active ? Math.max(0, (Date.now() - (s.joined || s.start)) / 1000) : s.dur;
+      var bits = [s.title, s.customer ? "customer " + s.customer : "", s.others && s.others.length ? "joined by " + s.others.join(", ") : "",
+        s.joined ? "" : (s.active ? "waiting for the customer" : "customer never joined")].filter(Boolean).join(" · ");
+      rows.push({ t: s.start, html: "<tr class='zoho'><td class='num'>" + clock(new Date(s.start).toISOString()) + "</td><td><span class='chip ok'>Zoho Assist</span> <b>" +
+        (s.kind === "SS" ? "Screen share" : "Remote session") + "</b>" + (s.active ? " <span class='chip info'>now</span>" : "") +
+        (bits ? "<div class='tiny muted'>" + esc(bits) + "</div>" : "") +
+        (s.notes ? "<div class='tiny muted'>Notes: " + esc(s.notes.length > 300 ? s.notes.slice(0, 300) + "…" : s.notes) + "</div>" : "") +
+        "</td><td class='num'>" + (secs ? dur(secs) : "–") + "</td><td></td></tr>" });
+    });
     rows = rows.sort(function (x, y) { return y.t - x.t; }).map(function (x) { return x.html; }).join("");
     $("day").className = "";
     $("day").innerHTML = "<div class='tiny muted' style='margin-bottom:6px'>First login seen today: " + esc(pacificClock(d.firstLoginDts)) +
@@ -461,6 +473,12 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
   async function pollDay() {
     state.nextDayAt = Date.now() + DAY_MS;
     try { var j = await BQEBoard.api(fn("day")); state.day = j.day; renderDay(); } catch (e) { showErr(e); }
+    // Your own Zoho Assist sessions today (separate function; a failure here must not break the rest).
+    try {
+      var since = state.day && Date.parse(state.day.since);
+      var z = await BQEBoard.api("zoho-mine?from=" + (since && !isNaN(since) ? since : Date.now() - 86400000) + (asParam ? "&as=" + encodeURIComponent(asParam) : ""));
+      state.zoho = z.sessions || []; renderDay();
+    } catch (e) { /* no Zoho data: the status list still works */ }
     try { var s = await BQEBoard.api(fn("score")); renderScore(s.score); } catch (e) { showErr(e); }
     try { var k = await BQEBoard.api(fn("tickets")); renderTickets(k.tickets); } catch (e) { showErr(e); }
     try { var w = await BQEBoard.api(fn("week")); renderWeek(w.week); } catch (e) { showErr(e); }
