@@ -206,7 +206,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     </div>
   </div>
 
-  <footer>BQE Software · Internal · Version 1.20</footer>
+  <footer>BQE Software · Internal · Version 1.21</footer>
 </div>
 
 <script>
@@ -421,9 +421,28 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     renderDay();
   });
 
+  // Zoho Assist sessions inside a status (2026-11-20). zohoChip marks the status row; zohoNested is the detail in Activity.
+  function zohoSecs(s) { return s.active ? Math.max(0, (Date.now() - (s.joined || s.start)) / 1000) : s.dur; }
+  function zohoChip(list) {
+    if (!list.length) return "";
+    return " <span class='chip ok' title='Zoho Assist sessions in this status. Open Activity for the details.'>Zoho Assist" + (list.length > 1 ? " ×" + list.length : "") + "</span>";
+  }
+  function zohoNested(list) {
+    return list.slice().sort(function (x, y) { return x.start - y.start; }).map(function (s) {
+      var secs = zohoSecs(s);
+      var bits = [s.title, s.customer ? "customer " + s.customer : "", s.others && s.others.length ? "joined by " + s.others.join(", ") : "",
+        s.joined ? "" : (s.active ? "waiting for the customer" : "customer never joined")].filter(Boolean).join(" · ");
+      return "<div style='margin:4px 0'><span class='chip ok'>Zoho Assist</span> <b>" + (s.kind === "SS" ? "Screen share" : "Remote session") + "</b> " +
+        "<span class='muted tiny'>" + clock(new Date(s.start).toISOString()) + " · " + (secs ? dur(secs) : "–") + (s.active ? " · now" : "") + "</span>" +
+        (bits ? "<div class='tiny muted'>" + esc(bits) + "</div>" : "") +
+        (s.notes ? "<div class='tiny muted'>Notes: " + esc(s.notes.length > 300 ? s.notes.slice(0, 300) + "…" : s.notes) + "</div>" : "") + "</div>";
+    }).join("");
+  }
+
   function renderDay() {
     var d = state.day;
     if (!d) return;
+    var midnight = Date.parse(d.since); if (isNaN(midnight)) midnight = 0;
     if (!d.runs.length) { $("day").innerHTML = "<span class='muted'>No login seen yet today.</span>"; return; }
     var runs = d.runs.slice().reverse();
     var rows = runs.map(function (r, i) {
@@ -431,10 +450,15 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
       var secs = (Date.parse(r.to) - Date.parse(r.from)) / 1000 + 60;   // snapshots are a minute apart
       // Activity window: until the next status started (the current one: until now).
       var from = Date.parse(r.from), to = now ? Date.now() : Date.parse(runs[i - 1].from), live = now && r.state !== null;
+      // Zoho Assist sessions (2026-11-20) nest in the status they started in (the newest status takes anything from now on,
+      // the oldest takes anything from before the first snapshot), shown with the Zendesk / Jira work in Activity.
+      var zs = (state.zoho || []).filter(function (z) {
+        return (z.active || z.start >= midnight) && ((z.start >= from && (now || z.start < to)) || (i === runs.length - 1 && z.start < from));
+      });
       return { t: from, html: "<tr class='" + (r.state === null ? "out" : "") + "'><td class='num'>" + clock(r.from) + "</td><td><span class='dot " + s.cls + "'></span>" + esc(s.label) +
-        (now && r.state !== null ? " <span class='chip info'>now</span>" : "") + "</td><td class='num'>" + dur(secs) + "</td><td>" +
+        (now && r.state !== null ? " <span class='chip info'>now</span>" : "") + zohoChip(zs) + "</td><td class='num'>" + dur(secs) + "</td><td>" +
         "<button type='button' class='act-btn' data-act-from='" + from + "' data-act-to='" + Math.round(to) + "' data-act-live='" + (live ? 1 : 0) + "'>" + (act.open[from] ? "▾" : "▸") + " Activity</button></td></tr>" +
-        (act.open[from] ? "<tr class='act-row'><td></td><td colspan='3'>" + actHtml(from, to, live) + "</td></tr>" : "") };
+        (act.open[from] ? "<tr class='act-row'><td></td><td colspan='3'>" + zohoNested(zs) + actHtml(from, to, live) + "</td></tr>" : "") };
     });
     // Each RNA as its own line (live view v5.82). A ring RingCX dropped itself is shown but not counted.
     (d.rings || []).forEach(function (g) {
@@ -442,18 +466,6 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
       rows.push({ t: Date.parse(g.t), html: "<tr class='rna" + (g.counted ? "" : " free") + "'><td class='num'>" + clock(g.t) + "</td><td><b>RNA</b>: rang, not answered " +
         (g.counted ? "<span class='chip' style='background:var(--critical-soft);color:var(--critical)'>counted</span>" : "<span class='chip info'>not counted</span>") +
         (bits ? "<div class='tiny muted'>" + esc(bits) + "</div>" : "") + "</td><td class='num' title='How long it rang (known when the call ended while ringing)'>" + (g.sec != null ? dur(g.sec) : "–") + "</td><td></td></tr>" });
-    });
-    // Zoho Assist sessions today (2026-11-20): the viewer's own, from the zoho-mine function. Each is a line in time order.
-    var midnight = Date.parse(d.since); if (isNaN(midnight)) midnight = 0;
-    (state.zoho || []).filter(function (s) { return s.active || s.start >= midnight; }).forEach(function (s) {
-      var secs = s.active ? Math.max(0, (Date.now() - (s.joined || s.start)) / 1000) : s.dur;
-      var bits = [s.title, s.customer ? "customer " + s.customer : "", s.others && s.others.length ? "joined by " + s.others.join(", ") : "",
-        s.joined ? "" : (s.active ? "waiting for the customer" : "customer never joined")].filter(Boolean).join(" · ");
-      rows.push({ t: s.start, html: "<tr class='zoho'><td class='num'>" + clock(new Date(s.start).toISOString()) + "</td><td><span class='chip ok'>Zoho Assist</span> <b>" +
-        (s.kind === "SS" ? "Screen share" : "Remote session") + "</b>" + (s.active ? " <span class='chip info'>now</span>" : "") +
-        (bits ? "<div class='tiny muted'>" + esc(bits) + "</div>" : "") +
-        (s.notes ? "<div class='tiny muted'>Notes: " + esc(s.notes.length > 300 ? s.notes.slice(0, 300) + "…" : s.notes) + "</div>" : "") +
-        "</td><td class='num'>" + (secs ? dur(secs) : "–") + "</td><td></td></tr>" });
     });
     rows = rows.sort(function (x, y) { return y.t - x.t; }).map(function (x) { return x.html; }).join("");
     $("day").className = "";
