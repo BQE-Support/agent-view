@@ -237,7 +237,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     </div>
   </div>
 
-  <footer>BQE Software · Internal · Version 1.27</footer>
+  <footer>BQE Software · Internal · Version 1.28</footer>
 </div>
 
 <script>
@@ -256,6 +256,10 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
   // SEASON_THEME (2026-12-16): the seasonal third choice, "winter" now; null turns it off (the Supervisor view also has "harvest").
   var THEME_KEY = "agentView.theme", SEASON_THEME = "winter", SEASONAL = ["harvest", "winter"];
   var NAUGHTY = ["3301148"];   // coal instead of snowflakes in their Winter theme (2026-12-16); empty the list to stop
+  // They get both Winters on the Theme button: light -> dark -> Winter with coal -> regular Winter -> light (COAL_KEY remembers which).
+  var COAL_KEY = "agentView.coal", naughtyViewer = false;
+  function coalOn() { try { return localStorage.getItem(COAL_KEY) !== "off"; } catch (e) { return true; } }
+  function setCoal(on) { try { localStorage.setItem(COAL_KEY, on ? "on" : "off"); } catch (e) {} document.documentElement.toggleAttribute("data-naughty", naughtyViewer && on); }
   try {
     var savedTheme = localStorage.getItem(THEME_KEY);
     if (SEASONAL.indexOf(savedTheme) >= 0) savedTheme = SEASON_THEME;   // a saved seasonal choice follows the season
@@ -263,7 +267,9 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
   } catch (e) {}
   $("themeBtn").addEventListener("click", function () {
     var cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    if (naughtyViewer && cur === "winter" && document.documentElement.hasAttribute("data-naughty")) { setCoal(false); return; }   // coal -> regular Winter
     var t = cur === "light" ? "dark" : cur === "dark" && SEASON_THEME ? SEASON_THEME : "light";   // light -> dark (-> seasonal)
+    if (naughtyViewer && t === "winter") setCoal(true);
     document.documentElement.setAttribute("data-theme", t);
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
   });
@@ -298,7 +304,8 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     var d = state.data; if (!d) return;
     var me = d.me || {};
     $("whoName").textContent = d.viewer.name;
-    document.documentElement.toggleAttribute("data-naughty", NAUGHTY.indexOf(String(d.viewer.previewOf || d.viewer.agentId)) >= 0);
+    naughtyViewer = NAUGHTY.indexOf(String(d.viewer.previewOf || d.viewer.agentId)) >= 0;
+    document.documentElement.toggleAttribute("data-naughty", naughtyViewer && coalOn());
     var left = Math.max(0, Math.round((state.nextDayAt - Date.now()) / 1000));
     $("asOf").textContent = (d.ts ? "Updated " + clock(d.ts) : "") + (state.nextDayAt ? " · Scorecard refresh in " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "");
     if (d.viewer.previewOf) { $("preview").hidden = false; $("preview").textContent = "Admin preview: showing the board as agent " + d.viewer.previewOf + (me.name ? " (" + me.name + ")" : "") + "."; }
