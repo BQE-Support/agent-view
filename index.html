@@ -59,6 +59,22 @@
 /* Naughty list (2026-12-16): Winter with lumps of coal and a stocking, for the agents in NAUGHTY (by RingCX agent ID). */
 :root[data-theme="winter"][data-naughty] body::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='26' viewBox='0 0 150 26'%3E%3Cpath d='M0 5 Q37 14 75 5 T150 5' fill='none' stroke='%238CA3BD' stroke-width='1.2'/%3E%3Cpath d='M12.0 12.0 L15.0 8.0 L20.0 8.0 L24.0 11.0 L25.0 16.0 L22.0 20.0 L16.0 20.0 L12.0 17.0Z' fill='%232A2A2E'/%3E%3Cpath d='M15.0 11.0 L19.0 9.5 L17.5 13.0Z' fill='%235C5C64'/%3E%3Cg transform='translate(55 9) rotate(-8) scale(0.75)'%3E%3Cpath d='M-4 -2 h9 v11 q0 3 3 4 h3 q4 0 4 4 0 4 -4 4 h-9 q-6 0 -6 -6Z' fill='%23B23A3A'/%3E%3Crect x='-5' y='-6' width='11' height='5' rx='1.5' fill='%23FFFFFF' stroke='%23C9D6E4' stroke-width='0.6'/%3E%3C/g%3E%3Cpath d='M79.2 10.4 L81.6 7.2 L85.6 7.2 L88.8 9.6 L89.6 13.6 L87.2 16.8 L82.4 16.8 L79.2 14.4Z' fill='%232A2A2E'/%3E%3Cpath d='M81.6 9.6 L84.8 8.4 L83.6 11.2Z' fill='%235C5C64'/%3E%3Cpath d='M103.4 12.8 L106.7 8.4 L112.2 8.4 L116.6 11.7 L117.7 17.2 L114.4 21.6 L107.8 21.6 L103.4 18.3Z' fill='%232A2A2E'/%3E%3Cpath d='M106.7 11.7 L111.1 10.1 L109.5 13.9Z' fill='%235C5C64'/%3E%3Ccircle cx='134' cy='10' r='2.4' fill='%232A2A2E'/%3E%3Ccircle cx='141' cy='14' r='1.6' fill='%232A2A2E'/%3E%3C/svg%3E") repeat-x; }
 :root[data-theme="winter"][data-naughty] h1::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='98' height='88' viewBox='0 -8 98 88'%3E%3Cg transform='translate(30 6) rotate(-10) scale(2.6)'%3E%3Cpath d='M-4 -2 h9 v11 q0 3 3 4 h3 q4 0 4 4 0 4 -4 4 h-9 q-6 0 -6 -6Z' fill='%23B23A3A'/%3E%3Crect x='-5' y='-6' width='11' height='5' rx='1.5' fill='%23FFFFFF' stroke='%23C9D6E4' stroke-width='0.6'/%3E%3C/g%3E%3Cpath d='M46.0 62.0 L52.0 54.0 L62.0 54.0 L70.0 60.0 L72.0 70.0 L66.0 78.0 L54.0 78.0 L46.0 72.0Z' fill='%232A2A2E'/%3E%3Cpath d='M52.0 60.0 L60.0 57.0 L57.0 64.0Z' fill='%235C5C64'/%3E%3Cpath d='M71.0 67.0 L75.5 61.0 L83.0 61.0 L89.0 65.5 L90.5 73.0 L86.0 79.0 L77.0 79.0 L71.0 74.5Z' fill='%232A2A2E'/%3E%3Cpath d='M75.5 65.5 L81.5 63.2 L79.2 68.5Z' fill='%235C5C64'/%3E%3Cpath d='M62.2 49.4 L66.1 44.2 L72.6 44.2 L77.8 48.1 L79.1 54.6 L75.2 59.8 L67.4 59.8 L62.2 55.9Z' fill='%232A2A2E'/%3E%3Cpath d='M66.1 48.1 L71.3 46.1 L69.3 50.7Z' fill='%235C5C64'/%3E%3C/svg%3E") no-repeat; background-size: contain !important; }
+/* Midnight Plum (2026-12-17): a dark purple theme, open to everyone all year from the Theme menu. The RingCX state colors stay as they are. */
+:root[data-theme="plum"] {
+  --bg: #150F1F; --surface: #1F1730; --surface-alt: #2A2041; --border: #3B2E58;
+  --ink: #EFE9FA; --ink-2: #C4B8DE; --ink-3: #8E80AD;
+  --accent: #B794F6; --accent-soft: #34264F;
+  --good: #5CC79A; --good-soft: #15302A;
+  --warning: #F7CF73; --warning-soft: #45334A;
+  --critical: #EE7B7B; --critical-soft: #3E1F2A;
+  --idle: #8E80AD;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 6px 20px rgba(0,0,0,0.35);
+}
+.theme-menu { position: fixed; z-index: 2000; min-width: 190px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; }
+.theme-menu button { display: flex; align-items: center; gap: 9px; width: 100%; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; padding: 6px 10px; border-radius: 7px; cursor: pointer; }
+.theme-menu button:hover { background: var(--surface-alt); }
+.theme-menu button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.theme-menu .sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); flex: none; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); }
@@ -184,7 +200,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
       <div class="eyebrow" id="eyebrow">BQE Support · RingCX</div>
       <h1>My Workday</h1>
     </div>
-    <div class="who"><span id="whoName"></span><span class="muted tiny" id="asOf"></span><button type="button" id="themeBtn" title="Switch theme">Theme</button><button type="button" id="signOutBtn">Sign out</button></div>
+    <div class="who"><span id="whoName"></span><span class="muted tiny" id="asOf"></span><button type="button" id="themeBtn" title="Pick a color theme">Theme</button><button type="button" id="signOutBtn">Sign out</button></div>
   </div>
   <div class="preview" id="preview" hidden></div>
   <div class="err" id="err" hidden></div>
@@ -237,7 +253,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     </div>
   </div>
 
-  <footer>BQE Software · Internal · Version 1.28</footer>
+  <footer>BQE Software · Internal · Version 1.29</footer>
 </div>
 
 <script>
@@ -265,13 +281,40 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     if (SEASONAL.indexOf(savedTheme) >= 0) savedTheme = SEASON_THEME;   // a saved seasonal choice follows the season
     if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
   } catch (e) {}
+  // Theme menu (2026-12-17): the Theme button opens a pick list (light, dark, Midnight Plum, and the season's theme).
+  var THEME_LIST = [["light", "Light", "#F5F6F9", "#3454D1"], ["dark", "Dark", "#0C1220", "#7C93F5"],
+    ["plum", "Midnight Plum", "#150F1F", "#B794F6"]];
+  var SEASON_SWATCH = { winter: ["Winter", "#E2EAF3", "#2F6BAE"], harvest: ["Harvest", "#F1E4CF", "#C2561A"] };
+  function themeNow() { return document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+  function themeMenu(btn, items, cur, pick) {
+    var old = document.querySelector(".theme-menu"); if (old) { old.remove(); return; }
+    var m = document.createElement("div"); m.className = "theme-menu"; m.setAttribute("role", "menu");
+    m.innerHTML = items.map(function (it) {
+      return '<button type="button" role="menuitemradio" aria-checked="' + (it[0] === cur) + '" data-t="' + it[0] + '"><span class="sw" style="background:linear-gradient(135deg,' + it[2] + ' 50%,' + it[3] + ' 50%)"></span>' + it[1] + '</button>';
+    }).join("");
+    document.body.appendChild(m);
+    var r = btn.getBoundingClientRect();
+    m.style.top = (r.bottom + 4) + "px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
+    function close(ev) {
+      if (ev && ev.type === "keydown" && ev.key !== "Escape") return;
+      if (ev && ev.type === "mousedown" && (m.contains(ev.target) || ev.target === btn)) return;
+      m.remove(); document.removeEventListener("mousedown", close, true); document.removeEventListener("keydown", close, true);
+    }
+    document.addEventListener("mousedown", close, true); document.addEventListener("keydown", close, true);
+    m.addEventListener("click", function (ev) { var b = ev.target.closest("button[data-t]"); if (!b) return; pick(b.getAttribute("data-t")); close(); });
+  }
   $("themeBtn").addEventListener("click", function () {
-    var cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    if (naughtyViewer && cur === "winter" && document.documentElement.hasAttribute("data-naughty")) { setCoal(false); return; }   // coal -> regular Winter
-    var t = cur === "light" ? "dark" : cur === "dark" && SEASON_THEME ? SEASON_THEME : "light";   // light -> dark (-> seasonal)
-    if (naughtyViewer && t === "winter") setCoal(true);
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    var items = THEME_LIST.slice(), cur = themeNow();
+    if (SEASON_THEME && SEASON_SWATCH[SEASON_THEME]) items.push([SEASON_THEME].concat(SEASON_SWATCH[SEASON_THEME]));
+    if (naughtyViewer && SEASON_THEME === "winter") {   // naughty-list agents also get Winter with coal
+      items.push(["coal", "Winter with coal", "#E2EAF3", "#1F2F45"]);
+      if (cur === "winter" && document.documentElement.hasAttribute("data-naughty")) cur = "coal";
+    }
+    themeMenu(this, items, cur, function (t) {
+      if (t === "coal") { setCoal(true); t = "winter"; } else if (t === "winter" && naughtyViewer) setCoal(false);
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    });
   });
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function dur(sec) {
