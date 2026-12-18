@@ -217,6 +217,7 @@
 .theme-editor .te-btns button { width: auto; border: 1px solid var(--border); background: var(--surface-alt); padding: 4px 12px; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { background: var(--bg); }   /* the page root too (2026-12-18): Matrix makes body transparent, and a white root turned the rain gray */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); }
 .wrap { max-width: 1600px; margin: 0 auto; padding: 20px 16px 40px; }
 .masthead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -393,7 +394,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
     </div>
   </div>
 
-  <footer>BQE Software · Internal · Version 1.37</footer>
+  <footer>BQE Software · Internal · Version 1.38</footer>
 </div>
 
 <script>
@@ -842,7 +843,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
   }
   // ---- My last 4 weeks (2026-12-04): weekly average and rank, plus a daily score chart. Click a day for its detail. ----
   // The rank is their place among everyone ranked that week (average of the days they were ranked); this week counts the days so far.
-  var TREND_PARTS = [["ready", "Ready", 25], ["rna", "RNA", 10], ["pickup", "Pickup", 10], ["start", "Start", 5], ["lunch", "Lunch", 5], ["tickets", "Tickets", 23], ["vol", "Tickets/hr", 15], ["es", "ES", 5], ["csat", "CSAT", 12]];
+  var TREND_PARTS = [["ready", "Ready", 25], ["rna", "RNA", 10], ["pickup", "Pickup", 10], ["start", "Start", 5], ["lunch", "Lunch", 5], ["tickets", "Tickets", 23], ["vol", "Tickets/hr", 10], ["es", "ES", 5], ["csat", "CSAT", 12], ["fcr", "FCR", 5]];
   var GRADE_VAR = { good: "var(--good)", "": "var(--accent)", warmn: "var(--warning)", hot: "var(--critical)" };
   var trendSel = null;
   function trendChart(days, today) {
@@ -954,6 +955,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
         "<td class='num'>" + (tk == null ? "–" : s.tkLate + " late of " + s.tkDue) + "</td>" +
         "<td class='num'>" + (s.es == null ? "–" : (s.es * 100).toFixed(1) + "%") + "</td>" +
         "<td class='num'>" + (s.csat == null ? "–" : Math.round(s.csat * 100) + "%") + "</td>" +
+        "<td class='num'>" + (s.fcr == null ? "–" : Math.round(s.fcr * 100) + "%") + "</td>" +
         "<td class='num'>" + wkDur(s.login) + "</td>";
     }
     // A day a manager excluded from ranking (2026-11-02): no score on that line, just "Excluded", and left out of the average.
@@ -966,17 +968,18 @@ footer { text-align: center; color: var(--ink-3); font-size: 11.5px; margin-top:
       lateMin: withS.length ? withS.filter(function (d) { return d.s.lateMin; }).length : null, lunchOver: withS.length ? withS.filter(function (d) { return d.s.lunchOver; }).length : null,
       tkLate: withS.reduce(function (a, d) { return a + (d.s.tkLate || 0); }, 0), tkDue: withS.reduce(function (a, d) { return a + (d.s.tkDue || 0); }, 0),
       es: withS.length ? withS[withS.length - 1].s.es : null, csat: withS.length ? withS[withS.length - 1].s.csat : null,
+      fcr: withS.length ? withS[withS.length - 1].s.fcr : null,
       login: wkAvg(withS, function (d) { return d.s.login; }) } };
     $("week").className = "";
     $("week").innerHTML = "<div style='overflow-x:auto'><table><thead><tr><th>Day</th><th class='num'>Score</th><th class='num'>In/Out/Fol</th><th class='num'>Email/Fol</th><th class='num'>Tickets/hr</th>" +
       "<th class='num'>Talk</th><th class='num'>" + (email ? "Slow pickup" : "RNA") + "</th><th class='num'>Ready</th><th class='num'>Start</th><th class='num'>Lunch</th><th class='num'>Tickets</th>" +
-      "<th class='num'>ES 30d</th><th class='num'>CSAT 60d</th><th class='num'>Logged in</th></tr></thead><tbody>" +
+      "<th class='num'>ES 30d</th><th class='num'>CSAT 60d</th><th class='num'>FCR 30d</th><th class='num'>Logged in</th></tr></thead><tbody>" +
       days.map(function (d) {
         var o = ptoOn(d.day);   // part of the day off (hours) on a day they also worked
         return { day: d.day, html: "<tr><td>" + esc(ymdLabel(d.day)) + (o ? " <span class='muted'>(" + esc(o[2]) + (o[3] ? " " + esc(o[3]) : "") + ")</span>" : "") + "</td>" +
-          (d.excluded ? "<td colspan='13' class='muted'>Excluded</td>" : cells(d)) + "</tr>" };
+          (d.excluded ? "<td colspan='14' class='muted'>Excluded</td>" : cells(d)) + "</tr>" };
       }).concat(off.map(function (x) {
-        return { day: x.day, html: "<tr><td>" + esc(ymdLabel(x.day)) + "</td><td colspan='13' class='muted'>" + esc(x.pto[2] || "PTO") + (x.pto[3] ? " (" + esc(x.pto[3]) + ")" : "") + "</td></tr>" };
+        return { day: x.day, html: "<tr><td>" + esc(ymdLabel(x.day)) + "</td><td colspan='14' class='muted'>" + esc(x.pto[2] || "PTO") + (x.pto[3] ? " (" + esc(x.pto[3]) + ")" : "") + "</td></tr>" };
       })).sort(function (a, b) { return a.day < b.day ? 1 : -1; }).map(function (r) { return r.html; }).join("") +
       (scored.length > 1 ? "<tr><td><b>Average</b></td>" + cells(avg) + "</tr>" : "") + "</tbody></table></div>";
   }
